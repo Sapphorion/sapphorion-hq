@@ -1,22 +1,25 @@
 // Pieces used on several pages: a task row, a deadline row, a division chip.
 import { h } from './ui.js';
 import { divisionName, divisionColour, state } from './state.js';
-import { nice, when, today, repeatLabel, nextDate, occurrences, addDays } from './dates.js';
-import { editTask, toggleTask, editDeadline } from './forms.js';
+import { nice, short, when, today, repeatLabel, nextDate, occurrences, addDays } from './dates.js';
+import { editTask, toggleTask, editDeadline, addUpdate, latestUpdate } from './forms.js';
 
 export const chip = id => h('a', { class: 'chip', href: '#division/' + id, style: { '--c': divisionColour(id) } }, divisionName(id));
 
 export function taskRow(t, { showDivision = true } = {}) {
   const late = !t.done && t.due && t.due < today();
+  const u = latestUpdate(t);
   return h('li', { class: 'item task' + (t.done ? ' done' : '') + (late ? ' late' : '') },
     h('input', { type: 'checkbox', checked: t.done, 'aria-label': (t.done ? 'Mark not done: ' : 'Mark done: ') + t.title, onchange: e => toggleTask(t, e.target.checked) }),
     h('div', { class: 'item-body' },
       h('button', { class: 'item-main', onclick: () => editTask(t) },
         h('span', { class: 'item-title' }, t.title),
-        t.notes ? h('span', { class: 'item-sub' }, t.notes.split('\n')[0]) : null),
-      showDivision || t.due ? h('span', { class: 'item-meta under' },
+        u ? h('span', { class: 'item-sub progress-latest' }, h('b', {}, short(u.on) + ': '), u.text.split('\n')[0])
+          : t.notes ? h('span', { class: 'item-sub' }, t.notes.split('\n')[0]) : null),
+      h('span', { class: 'item-meta under' },
         showDivision ? chip(t.divisionId) : null,
-        t.due ? h('span', { class: 'due' + (late ? ' late' : '') }, t.done ? nice(t.due) : `${nice(t.due)} · ${when(t.due)}`) : null) : null));
+        t.due ? h('span', { class: 'due' + (late ? ' late' : '') }, t.done ? nice(t.due) : `${nice(t.due)} · ${when(t.due)}`) : null,
+        t.done ? null : h('button', { class: 'update-btn', onclick: () => addUpdate(t), 'aria-label': 'Add an update: ' + t.title }, u ? '✎ Update' : '✎ Where I’m at'))));
 }
 
 export function deadlineRow(d, date = nextDate(d), { showDivision = true } = {}) {

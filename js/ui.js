@@ -51,8 +51,8 @@ export function confirmBox(title, text, okLabel = 'Delete') {
 }
 
 // A form in a dialog. fields: [{ key, label, type: text|textarea|date|select|url|tel|email, options: [[value,label]], required, hint, placeholder }]
-// Resolves with the filled-in values, or null if cancelled. onDelete adds a Delete button.
-export function formDialog(title, fields, values = {}, { submitLabel = 'Save', onDelete } = {}) {
+// Resolves with the filled-in values, or null if cancelled. onDelete adds a Delete button; extra is shown under the fields.
+export function formDialog(title, fields, values = {}, { submitLabel = 'Save', onDelete, extra } = {}) {
   return new Promise(res => {
     const inputs = {};
     const rows = fields.map(f => {
@@ -73,7 +73,7 @@ export function formDialog(title, fields, values = {}, { submitLabel = 'Save', o
       const out = {};
       for (const f of fields) out[f.key] = inputs[f.key].value.trim();
       finish(out);
-    } }, rows,
+    } }, rows, extra || null,
       h('div', { class: 'row end' },
         onDelete ? h('button', { type: 'button', class: 'btn danger ghost left', onclick: async () => { if (await onDelete()) finish(null); } }, 'Delete') : null,
         h('button', { type: 'button', class: 'btn ghost', onclick: () => finish(null) }, 'Cancel'),

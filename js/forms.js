@@ -1,7 +1,7 @@
 // The add/edit forms, shared by every page.
 import { state, save, remove, uid, FOCUS, LINK_KINDS, change } from './state.js';
-import { formDialog, confirmBox, toast } from './ui.js';
-import { REPEATS } from './dates.js';
+import { formDialog, confirmBox, toast, h } from './ui.js';
+import { REPEATS, today, nice } from './dates.js';
 
 const divOptions = (blank = false) => [...(blank ? [['', 'No division']] : []), ...state.data.divisions.map(d => [d.id, d.name])];
 
@@ -13,10 +13,37 @@ export async function editTask(task, preset = {}) {
     { key: 'due', label: 'Due (optional)', type: 'date' },
     { key: 'notes', label: 'Notes', type: 'textarea' },
   ], task || { divisionId: preset.divisionId || state.data.divisions[0]?.id, due: preset.due || '' },
-  { onDelete: isNew ? null : async () => { if (await confirmBox('Delete this task?', task.title)) { await remove('tasks', task.id); return true; } return false; } });
+  { onDelete: isNew ? null : async () => { if (await confirmBox('Delete this task?', task.title)) { await remove('tasks', task.id); return true; } return false; },
+    extra: isNew ? null : progressLog(task) });
   if (!v) return;
-  await save('tasks', { ...(task || { id: uid('t'), done: false, doneOn: '', created: new Date().toISOString() }), ...v });
+  // Re-read the task so an update added while this form was open isn't lost.
+  const current = task && state.data.tasks.find(x => x.id === task.id);
+  await save('tasks', { ...(current || task || { id: uid('t'), done: false, doneOn: '', created: new Date().toISOString() }), ...v });
   toast(isNew ? 'Task added' : 'Task saved');
+}
+
+// Where you're at with a task: a short dated note, newest first. Optionally moves the due date to when you'll follow up.
+export async function addUpdate(task) {
+  const v = await formDialog('Where are you at?', [
+    { key: 'text', label: task.title, type: 'textarea', required: true, rows: 3, placeholder: 'e.g. Emailed the tax practitioner, waiting to hear back' },
+    { key: 'due', label: 'Follow up on (optional)', type: 'date', hint: 'This becomes the task’s due date, so it shows up again when it’s time.' },
+  ], { due: task.due || '' }, { submitLabel: 'Save update', extra: progressLog(task, 3) });
+  if (!v) return;
+  const current = state.data.tasks.find(x => x.id === task.id) || task;
+  await save('tasks', { ...current, due: v.due, updates: [{ on: today(), text: v.text }, ...(current.updates || [])] });
+  toast('Update saved');
+}
+
+export const latestUpdate = t => (t.updates || [])[0];
+
+function progressLog(task, limit = 0) {
+  const all = task.updates || [];
+  if (!all.length) return null;
+  const list = limit ? all.slice(0, limit) : all;
+  return h('div', { class: 'progress-log' },
+    h('p', { class: 'progress-head' }, 'Progress'),
+    h('ul', {}, list.map(u => h('li', {}, h('span', { class: 'progress-date' }, nice(u.on)), h('span', {}, u.text)))),
+    limit && all.length > limit ? h('p', { class: 'hint' }, `and ${all.length - limit} earlier`) : null);
 }
 
 export const toggleTask = (task, done) => save('tasks', { ...task, done, doneOn: done ? new Date().toISOString().slice(0, 10) : '' });

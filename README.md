@@ -8,7 +8,7 @@ One place to run every Sapphorion division: HelloEducation, SchoolIndaba, Sappho
 
 - **Home:** what's late, what's due this week, deadlines in the next 45 days, and a card for every division with its focus and next step.
 - **Divisions:** each one has its status, next step, notes, tasks, deadlines, contacts and links on one page. Change its focus (Priority, Keep running, Ticking over, Paused) from the dropdown.
-- **Tasks:** one list across all divisions, grouped into Late, This week, Later and No date. Filter by division.
+- **Tasks:** one list across all divisions, grouped into Late, This week, Later and No date. Filter by division. Tap **Where I’m at** on any task to jot down your progress (e.g. “Emailed them, waiting to hear back”) and, if you like, set when to follow up. The latest update shows on the task, and the full history is in the task’s edit form.
 - **Calendar:** a month view and the next 60 days. Deadlines can repeat every week, month, first Saturday of the month, or year (CIPC annual return, provisional tax, PAIA report, domain renewals).
 - **Contacts:** the people you deal with for each division, with Call, WhatsApp and Email buttons.
 - **Links:** every site, repository, dashboard and government portal per division. Links only, never passwords.

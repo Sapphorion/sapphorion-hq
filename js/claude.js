@@ -27,7 +27,7 @@ function divisionBrief(d, full) {
   const done = state.data.tasks.filter(t => t.divisionId === d.id && t.done).slice(-8);
   return [...lines,
     d.notes ? `Notes:\n${d.notes}` : '',
-    `Open tasks:\n${tasks.map(t => `- ${t.title}${t.due ? ` (due ${nice(t.due)})` : ''}${t.notes ? ` – ${t.notes}` : ''}`).join('\n') || '- none'}`,
+    `Open tasks:\n${tasks.map(t => `- ${t.title}${t.due ? ` (due ${nice(t.due)})` : ''}${t.notes ? ` – ${t.notes}` : ''}${t.updates?.length ? ` [latest update ${nice(t.updates[0].on)}: ${t.updates[0].text}]` : ''}`).join('\n') || '- none'}`,
     done.length ? `Recently done:\n${done.map(t => `- ${t.title}`).join('\n')}` : '',
     `Deadlines:\n${dls.map(o => `- ${o.x.title}: ${nice(o.date)}${o.x.repeat && o.x.repeat !== 'none' ? ` (repeats ${o.x.repeat})` : ''}`).join('\n') || '- none'}`,
     links.length ? `Links: ${links.map(l => `${l.label} (${l.url})`).join('; ')}` : '',
