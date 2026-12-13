@@ -4,7 +4,7 @@
   "description": "One place for every Sapphorion division: tasks, deadlines, contacts and links.",
   "start_url": "./#home",
   "scope": "./",
-  "id": "./",
+  "id": "/sapphorion-hq/",
   "display": "standalone",
   "background_color": "#F6F3EC",
   "theme_color": "#0A2C47",

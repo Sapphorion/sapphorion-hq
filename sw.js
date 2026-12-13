@@ -2,7 +2,7 @@
 // Only HQ's own caches (hq-v…) are touched: Lectern, Teacher's Desk and the other apps on
 // sapphorion.github.io keep their offline copies when HQ updates.
 // Bump VERSION whenever any file changes so your devices pick up the update.
-const VERSION = 'hq-v5';
+const VERSION = 'hq-v6';
 const FILES = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './fonts/atkinson-hyperlegible-latin-400-normal.woff2', './fonts/atkinson-hyperlegible-latin-700-normal.woff2',
